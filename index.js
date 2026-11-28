@@ -22,8 +22,13 @@ mongoose.connect(process.env.MONGO_URI, {
 const Post = mongoose.model('Post', { name: String, message: String });
 
 app.get('/posts', async (req, res) => {
-    const posts = await Post.find();
-    res.json(posts);
+    try {
+        const posts = await Post.find().sort({ _id: 1 });
+        res.json(posts);
+    } catch (err) {
+        console.error('GET /posts failed:', err);
+        res.status(500).json({ error: 'Could not load posts' });
+    }
 });
 
 app.post('/posts', async (req, res) => {
@@ -35,8 +40,13 @@ app.post('/posts', async (req, res) => {
         return res.status(400).json({ error: "name max 80 chars, message max 1000 chars" });
     }
     const post = new Post({ name: name.trim(), message: message.trim() });
-    await post.save();
-    res.status(201).send(post);
+    try {
+        await post.save();
+        res.status(201).json(post);
+    } catch (err) {
+        console.error('POST /posts failed:', err);
+        res.status(500).json({ error: 'Could not save post' });
+    }
 });
 
 const PORT = process.env.PORT || 5050;
