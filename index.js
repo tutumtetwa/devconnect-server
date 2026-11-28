@@ -27,7 +27,14 @@ app.get('/posts', async (req, res) => {
 });
 
 app.post('/posts', async (req, res) => {
-    const post = new Post(req.body);
+    const { name, message } = req.body || {};
+    if (typeof name !== "string" || typeof message !== "string" || !name.trim() || !message.trim()) {
+        return res.status(400).json({ error: "name and message are required" });
+    }
+    if (name.length > 80 || message.length > 1000) {
+        return res.status(400).json({ error: "name max 80 chars, message max 1000 chars" });
+    }
+    const post = new Post({ name: name.trim(), message: message.trim() });
     await post.save();
     res.status(201).send(post);
 });
