@@ -13,10 +13,7 @@ const corsOptions = {
 
 app.use(cors(corsOptions));
 
-mongoose.connect(process.env.MONGO_URI, {
-  useNewUrlParser: true,
-  useUnifiedTopology: true
-}).then(() => console.log('MongoDB connected'))
+mongoose.connect(process.env.MONGO_URI).then(() => console.log('MongoDB connected'))
   .catch(err => console.error('MongoDB error:', err));
 
 const Post = mongoose.model('Post', { name: String, message: String });
@@ -48,6 +45,8 @@ app.post('/posts', async (req, res) => {
         res.status(500).json({ error: 'Could not save post' });
     }
 });
+
+app.get('/health', (req, res) => res.json({ ok: true }));
 
 const PORT = process.env.PORT || 5050;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
